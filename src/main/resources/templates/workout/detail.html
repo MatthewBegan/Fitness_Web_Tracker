@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workout Details</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container detail-page">
+    <a class="back-link" href="/workouts">← Workout history</a>
+    <section class="card">
+        <div class="topbar">
+            <div>
+                <h1 th:text="${workout.title}">Workout</h1>
+                <p class="muted" th:text="${workout.notes}" th:if="${workout.notes != null and !workout.notes.isBlank()}"></p>
+            </div>
+            <span class="pill" th:text="${workout.status}"></span>
+        </div>
+        <p class="muted">Started <span th:text="${#temporals.format(workout.startedAt, 'MMM d, yyyy h:mm a')}"></span></p>
+        <p class="muted" th:if="${workout.completedAt != null}">Finished <span th:text="${#temporals.format(workout.completedAt, 'MMM d, yyyy h:mm a')}"></span></p>
+    </section>
+
+    <section class="card">
+        <h2>Exercises</h2>
+        <p class="muted" th:if="${#lists.isEmpty(workoutExercises)}">No exercises started yet.</p>
+        <article class="exercise" th:each="entry : ${workoutExercises}">
+            <div class="topbar">
+                <h3 th:text="${entry.exercise.name}">Bench Press</h3>
+                <span class="pill" th:text="${entry.exercise.type}">Type</span>
+            </div>
+            <table th:if="${!#lists.isEmpty(setsByExercise[entry.id])}">
+                <thead>
+                    <tr>
+                        <th>Set</th>
+                        <th th:if="${entry.exercise.type.name() != 'CARDIO'}">Reps</th>
+                        <th th:if="${entry.exercise.type.name() == 'WEIGHTLIFTING'}">Weight (lb)</th>
+                        <th th:if="${entry.exercise.type.name() == 'CARDIO'}">Duration (sec)</th>
+                        <th th:if="${entry.exercise.type.name() == 'CARDIO'}">Distance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="set : ${setsByExercise[entry.id]}">
+                        <td th:text="${set.setNumber}"></td>
+                        <td th:if="${entry.exercise.type.name() != 'CARDIO'}" th:text="${set.reps}"></td>
+                        <td th:if="${entry.exercise.type.name() == 'WEIGHTLIFTING'}" th:text="${set.weight != null ? set.weight : '—'}"></td>
+                        <td th:if="${entry.exercise.type.name() == 'CARDIO'}" th:text="${set.durationSeconds != null ? set.durationSeconds : '—'}"></td>
+                        <td th:if="${entry.exercise.type.name() == 'CARDIO'}" th:text="${set.distance != null ? set.distance : '—'}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="muted" th:if="${#lists.isEmpty(setsByExercise[entry.id])}">No sets recorded.</p>
+            <form class="set-form" th:if="${workout.status.name() == 'IN_PROGRESS'}"
+                  th:action="@{/workouts/{id}/exercises/{entryId}/sets(id=${workout.id},entryId=${entry.id})}" method="post">
+                <div class="stepper-field" th:if="${entry.exercise.type.name() != 'CARDIO'}">
+                    <label th:for="${'reps-' + entry.id}">Reps</label>
+                    <div class="stepper-main">
+                        <button type="button" class="step-button" data-adjust="-1" th:attr="data-target=${'reps-' + entry.id}" aria-label="Decrease reps by 1">−</button>
+                        <input name="reps" th:id="${'reps-' + entry.id}" type="number" min="0" step="1" value="10" required inputmode="numeric">
+                        <button type="button" class="step-button" data-adjust="1" th:attr="data-target=${'reps-' + entry.id}" aria-label="Increase reps by 1">+</button>
+                    </div>
+                </div>
+                <div class="stepper-field" th:if="${entry.exercise.type.name() == 'WEIGHTLIFTING'}">
+                    <label th:for="${'weight-' + entry.id}">Weight (lb)</label>
+                    <input name="weight" th:id="${'weight-' + entry.id}" type="number" min="0" step="0.5" value="0" inputmode="decimal" class="stepper-value">
+                    <div class="increment-grid">
+                        <div class="increment-pair" th:each="increment : ${ {1, 5, 10, 100} }">
+                            <button type="button" class="increment-button minus" th:attr="data-target=${'weight-' + entry.id},data-adjust=${-increment}" th:text="${'-' + increment}" th:aria-label="${'Decrease weight by ' + increment + ' pounds'}">-1</button>
+                            <button type="button" class="increment-button plus" th:attr="data-target=${'weight-' + entry.id},data-adjust=${increment}" th:text="${'+' + increment}" th:aria-label="${'Increase weight by ' + increment + ' pounds'}">+1</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="stepper-field" th:if="${entry.exercise.type.name() == 'CARDIO'}">
+                    <label th:for="${'duration-' + entry.id}">Duration</label>
+                    <div class="duration-display" th:id="${'duration-display-' + entry.id}" aria-live="polite">00:00</div>
+                    <input name="durationSeconds" th:id="${'duration-' + entry.id}" type="hidden" value="0">
+                    <div class="increment-grid cardio-increments">
+                        <div class="increment-pair" th:each="increment : ${ {60, 10, 1} }">
+                            <button type="button" class="increment-button minus" th:attr="data-target=${'duration-' + entry.id},data-adjust=${-increment}" th:text="${increment == 60 ? '-1 min' : '-' + increment + ' sec'}">-1 min</button>
+                            <button type="button" class="increment-button plus" th:attr="data-target=${'duration-' + entry.id},data-adjust=${increment}" th:text="${increment == 60 ? '+1 min' : '+' + increment + ' sec'}">+1 min</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="stepper-field" th:if="${entry.exercise.type.name() == 'CARDIO'}">
+                    <label th:for="${'distance-' + entry.id}">Distance</label>
+                    <input name="distance" th:id="${'distance-' + entry.id}" type="number" min="0" step="0.01" placeholder="1.5" inputmode="decimal">
+                </div>
+                <button type="submit" class="save-set-button">Add Set</button>
+            </form>
+        </article>
+    </section>
+
+    <section class="card action-card" th:if="${workout.status.name() == 'IN_PROGRESS'}">
+        <div class="section-heading"><div><span class="eyebrow">BUILD YOUR WORKOUT</span><h2>Start an exercise</h2><p class="muted">Choose an existing exercise or create one to reuse later.</p></div></div>
+        <form id="existingExerciseForm" th:action="@{/workouts/{id}/exercises(id=${workout.id})}" method="post">
+            <label for="exerciseId">Exercise</label>
+            <select id="exerciseId" name="exerciseId" required onchange="toggleExerciseForm()">
+                <option value="" disabled selected>Select an exercise</option>
+                <option th:each="exercise : ${exercises}" th:value="${exercise.id}"
+                        th:text="${exercise.name + ' (' + exercise.type + ')'}"></option>
+                <option value="new">＋ Create new exercise...</option>
+            </select>
+            <button id="startExerciseButton" type="submit">Start Exercise →</button>
+        </form>
+        <form id="newExerciseForm" class="new-exercise-form" th:action="@{/workouts/{id}/exercises/new(id=${workout.id})}"
+              method="post" hidden>
+            <h3>New exercise</h3><p class="muted">Name it and choose how you want to track it.</p>
+            <label for="name">Exercise name</label>
+            <input id="name" name="name" required disabled placeholder="Bench Press">
+            <label for="type">Exercise type</label>
+            <select id="type" name="type" required disabled>
+                <option value="WEIGHTLIFTING">Weightlifting</option>
+                <option value="CARDIO">Cardio</option>
+                <option value="CALISTHENICS">Calisthenics</option>
+            </select>
+            <button type="submit">Create &amp; Start Exercise →</button>
+        </form>
+    </section>
+
+    <section class="card" th:if="${workout.status.name() == 'IN_PROGRESS'}">
+        <form th:action="@{/workouts/{id}/finish(id=${workout.id})}" method="post">
+            <button type="submit" class="finish">Finish Workout</button>
+        </form>
+    </section>
+</main>
+<script>
+    document.addEventListener('click', function(event) {
+        const button = event.target.closest('button[data-adjust]');
+        if (!button) return;
+        const input = document.getElementById(button.dataset.target);
+        if (!input) return;
+        const increment = Number(button.dataset.adjust);
+        const current = Number(input.value) || 0;
+        const minimum = input.min === '' ? 0 : Number(input.min);
+        const next = Math.max(minimum, Math.round((current + increment) * 100) / 100);
+        input.value = String(next);
+        if (input.name === 'durationSeconds') {
+            const display = document.getElementById('duration-display-' + input.id.replace('duration-', ''));
+            if (display) {
+                const minutes = Math.floor(next / 60);
+                const seconds = next % 60;
+                display.textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+            }
+        }
+    });
+    function toggleExerciseForm() {
+        const creating = document.getElementById('exerciseId').value === 'new';
+        const existingForm = document.getElementById('existingExerciseForm');
+        const newForm = document.getElementById('newExerciseForm');
+        document.getElementById('startExerciseButton').hidden = creating;
+        newForm.hidden = !creating;
+        newForm.querySelectorAll('input, select').forEach(field => field.disabled = !creating);
+        if (creating) document.getElementById('name').focus();
+    }
+    document.getElementById('existingExerciseForm')?.addEventListener('submit', function(event) {
+        if (document.getElementById('exerciseId').value === 'new') event.preventDefault();
+    });
+</script>
+</body>
+</html>

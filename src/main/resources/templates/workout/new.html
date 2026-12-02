@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New Workout</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container">
+    <a href="/workouts">← Workout history</a>
+    <section class="card">
+        <h1>Start a workout</h1>
+        <form action="/workouts" method="post">
+            <label for="title">Workout title</label>
+            <input id="title" name="title" placeholder="Push Day" required maxlength="255">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Optional notes"></textarea>
+            <button type="submit">Start Workout</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

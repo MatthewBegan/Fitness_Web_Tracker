@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workout History</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="container">
+    <header class="topbar">
+        <div><h1>Workout Tracker</h1><p class="muted">Your workout history</p></div>
+        <a class="button" href="/workouts/new">New Workout</a>
+    </header>
+    <section class="card">
+        <p th:if="${#lists.isEmpty(workouts)}">No workouts yet. Start your first workout.</p>
+        <div class="history-item" th:each="workout : ${workouts}">
+            <div>
+                <a th:href="@{/workouts/{id}(id=${workout.id})}" th:text="${workout.title}">Workout</a>
+                <p class="muted" th:text="${#temporals.format(workout.startedAt, 'MMM d, yyyy h:mm a')}">Date</p>
+            </div>
+            <span class="pill" th:text="${workout.status}">Status</span>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; max-width: 750px; margin: 40px auto; padding: 20px; background: #f5f6fa; color: #222; line-height: 1.5; }
+.container { width: 100%; }
+.card { background: white; padding: 24px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px #00000012; }
+h1 { margin-top: 0; } h2 { margin-top: 0; } h3 { margin: 0 0 10px; }
+.muted { color: #666; } .eyebrow { font-size: 12px; color: #555; font-weight: bold; }
+a { color: #2563eb; } .back-link { display: inline-block; margin-bottom: 18px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.pill { background: #edf2ff; color: #1d4ed8; border-radius: 5px; padding: 6px 10px; font-size: 12px; font-weight: bold; }
+input, select, textarea, button, .button { padding: 10px; margin: 6px 0 14px; box-sizing: border-box; font: inherit; }
+input, select, textarea { width: 100%; border: 1px solid #ccc; border-radius: 5px; background: white; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; outline-offset: 1px; }
+button, .button { display: inline-block; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #1d4ed8; } .finish { background: #16a34a; } .finish:hover { background: #15803d; }
+label { display: block; font-weight: bold; }
+.exercise { border-bottom: 1px solid #ddd; padding: 12px 0; } .exercise:last-child { border-bottom: 0; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; } th, td { border-bottom: 1px solid #ddd; text-align: left; padding: 9px 7px; } th { background: #f5f6fa; }
+.set-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; } .set-form > div { flex: 1 1 140px; } .set-form button { flex: 0 0 auto; }
+.history-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #ddd; padding: 12px 0; } .history-item:last-child { border-bottom: 0; }
+.new-exercise-form:not([hidden]) { background: #f5f6fa; border-radius: 10px; padding: 18px; margin-top: 14px; } [hidden] { display: none !important; }
+@media (max-width: 600px) { body { margin: 12px auto; padding: 12px; } .card { padding: 18px; } .topbar { align-items: flex-start; flex-wrap: wrap; } .set-form { display: block; } .set-form button { width: 100%; } }
+
+.stepper-field { flex: 1 1 100% !important; min-width: 0; margin-bottom: 10px; }
+.stepper-main { display: grid; grid-template-columns: minmax(66px, 1fr) minmax(80px, 1.2fr) minmax(66px, 1fr); gap: 10px; align-items: stretch; }
+.stepper-main input { text-align: center; font-size: 24px; font-weight: 700; margin: 0; height: 60px; }
+.step-button { font-size: 32px; font-weight: 700; height: 60px; margin: 0; touch-action: manipulation; }
+.stepper-value { font-size: 24px; font-weight: 700; text-align: center; height: 58px; margin-bottom: 10px; }
+.increment-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.increment-pair { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.increment-button { width: 100%; min-height: 52px; margin: 0; font-size: 17px; font-weight: 700; padding: 8px 4px; touch-action: manipulation; }
+.increment-button.minus { background: #e8eefc; color: #1d4ed8; }
+.increment-button.minus:hover { background: #dbe6ff; }
+.increment-button.plus { background: #2563eb; }
+.duration-display { background: #f5f6fa; border: 1px solid #ccc; border-radius: 5px; padding: 12px; font-size: 30px; text-align: center; font-weight: 700; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+.cardio-increments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.save-set-button { width: 100%; min-height: 52px; font-weight: bold; margin-top: 8px; }
+@media (max-width: 420px) { .increment-grid { gap: 6px; } .increment-button { font-size: 15px; min-height: 54px; } .stepper-main { gap: 7px; } }
