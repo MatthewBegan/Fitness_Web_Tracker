@@ -27,7 +27,21 @@
         <article class="exercise" th:each="entry : ${workoutExercises}">
             <div class="topbar">
                 <h3 th:text="${entry.exercise.name}">Bench Press</h3>
-                <span class="pill" th:text="${entry.exercise.type}">Type</span>
+
+                <div class="exercise-actions">
+                    <span class="pill" th:text="${entry.exercise.type}">Type</span>
+
+                    <form th:if="${workout.status.name() == 'IN_PROGRESS'}"
+                        th:action="@{/workouts/{id}/exercises/{entryId}/delete(id=${workout.id},entryId=${entry.id})}"
+                        method="post"
+                        onsubmit="return confirm('Remove this exercise and all recorded sets?');">
+
+                        <button type="submit" class="remove-exercise-button">
+                            Remove
+                        </button>
+
+                    </form>
+                </div>
             </div>
             <table th:if="${!#lists.isEmpty(setsByExercise[entry.id])}">
                 <thead>

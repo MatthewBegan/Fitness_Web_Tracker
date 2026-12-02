@@ -72,6 +72,15 @@ public class WorkoutController {
         return "redirect:/workouts/" + id;
     }
 
+    @PostMapping("/workouts/{id}/exercises/{entryId}/delete")
+    public String removeExercise(@PathVariable("id") Long id,
+                                @PathVariable("entryId") Long entryId) {
+
+        workoutExerciseService.removeExercise(id, entryId);
+
+        return "redirect:/workouts/" + id;
+    }
+
     @PostMapping("/workouts/{id}/exercises/new")
     public String createAndAddExercise(@PathVariable("id") Long id,
                                        @RequestParam("name") String name,

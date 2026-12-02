@@ -35,3 +35,11 @@ table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; } th, td { 
 .cardio-increments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .save-set-button { width: 100%; min-height: 52px; font-weight: bold; margin-top: 8px; }
 @media (max-width: 420px) { .increment-grid { gap: 6px; } .increment-button { font-size: 15px; min-height: 54px; } .stepper-main { gap: 7px; } }
+
+.exercise-actions {display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px;}
+
+.exercise-actions form {margin: 0;}
+
+.remove-exercise-button {background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 6px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer; width: auto;}
+
+.remove-exercise-button:hover {background-color: #dc2626; color: white;}
